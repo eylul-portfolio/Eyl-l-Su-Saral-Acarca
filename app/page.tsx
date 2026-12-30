@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { SiteHeader } from "@/components/SiteHeader";
 import { ThemeArt } from "@/components/ThemeArt";
-import { person, seo, siteUrl } from "@/lib/site";
+import { lastModified, person, seo, siteUrl } from "@/lib/site";
 import { byKind, themes, works, type Work } from "@/lib/works";
 import photo from "./eylul-su-saral-acarca.jpg";
 
@@ -13,6 +13,7 @@ const jsonLd = {
       "@id": `${siteUrl}/#website`,
       url: `${siteUrl}/`,
       name: person.name,
+      alternateName: person.alternateNames,
       inLanguage: "tr-TR",
     },
     {
@@ -22,6 +23,7 @@ const jsonLd = {
       name: seo.title,
       description: seo.description,
       inLanguage: "tr-TR",
+      dateModified: lastModified,
       isPartOf: { "@id": `${siteUrl}/#website` },
       mainEntity: { "@id": `${siteUrl}/#kisi` },
     },
@@ -29,6 +31,7 @@ const jsonLd = {
       "@type": "Person",
       "@id": `${siteUrl}/#kisi`,
       name: person.name,
+      alternateName: person.alternateNames,
       givenName: "Eylül Su",
       familyName: "Saral Acarca",
       jobTitle: person.title,
