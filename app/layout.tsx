@@ -1,10 +1,9 @@
 import type { Metadata, Viewport } from "next";
-import { Ysabeau, Ysabeau_Office } from "next/font/google";
+import { Schibsted_Grotesk } from "next/font/google";
 import { person, seo, siteUrl } from "@/lib/site";
 import "./globals.css";
 
-const display = Ysabeau({ subsets: ["latin", "latin-ext"], variable: "--font-display", display: "swap" });
-const text = Ysabeau_Office({ subsets: ["latin", "latin-ext"], variable: "--font-text", display: "swap" });
+const sans = Schibsted_Grotesk({ subsets: ["latin", "latin-ext"], variable: "--font-sans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -28,11 +27,11 @@ export const metadata: Metadata = {
   formatDetection: { telephone: false },
 };
 
-export const viewport: Viewport = { themeColor: "#102f40" };
+export const viewport: Viewport = { themeColor: "#ffffff" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="tr" className={`${display.variable} ${text.variable}`}>
+    <html lang="tr" className={sans.variable} data-scroll-behavior="smooth">
       <body>{children}</body>
     </html>
   );

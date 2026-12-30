@@ -1,8 +1,8 @@
 import Image from "next/image";
-import { FiberMat } from "@/components/FiberMat";
-import { WorkMap } from "@/components/WorkMap";
+import { SiteHeader } from "@/components/SiteHeader";
+import { ThemeArt } from "@/components/ThemeArt";
 import { person, seo, siteUrl } from "@/lib/site";
-import { byKind, type Work } from "@/lib/works";
+import { byKind, themes, works, type Work } from "@/lib/works";
 import photo from "./eylul-su-saral-acarca.jpg";
 
 const jsonLd = {
@@ -59,11 +59,13 @@ const jsonLd = {
   ],
 };
 
+const kindLabel = { makale: "Makale", proje: "Proje", bildiri: "Bildiri" };
+
 function WorkItem({ work: w }: { work: Work }) {
   return (
     <li id={w.id} className="work">
       <p className="work-year">{w.year}</p>
-      <div>
+      <div className="work-main">
         <h3 lang={w.lang}>
           {w.doi ? <a href={`https://doi.org/${w.doi}`}>{w.title}</a> : w.title}
         </h3>
@@ -75,24 +77,28 @@ function WorkItem({ work: w }: { work: Work }) {
             </span>
           ))}
         </p>
-        {(w.venue || w.role) && (
-          <p className="work-meta">
-            {w.venue && <cite lang="en">{w.venue}</cite>}
-            {w.detail && <>, <span className="nowrap">{w.detail}</span></>}
-            {w.role && <>Görevi: {w.role}</>}
-          </p>
-        )}
       </div>
+      {(w.venue || w.role) && (
+        <p className="work-meta">
+          {w.venue && <cite lang="en">{w.venue}</cite>}
+          {w.detail && <span>{w.detail}</span>}
+          {w.role && <>Görevi: {w.role}</>}
+        </p>
+      )}
     </li>
   );
 }
 
 function WorkSection({ id, title, kind, children }: { id: string; title: string; kind: Work["kind"]; children?: React.ReactNode }) {
   return (
-    <section id={id} className="works wrap" aria-labelledby={`${id}-baslik`}>
-      <h2 id={`${id}-baslik`}>{title}</h2>
-      <ol>{byKind(kind).map((w) => <WorkItem key={w.id} work={w} />)}</ol>
-      {children}
+    <section id={id} className="works" aria-labelledby={`${id}-baslik`}>
+      <div className="wrap">
+        <div className="works-head">
+          <h2 id={`${id}-baslik`}>{title}</h2>
+          {children}
+        </div>
+        <ol>{byKind(kind).map((w) => <WorkItem key={w.id} work={w} />)}</ol>
+      </div>
     </section>
   );
 }
@@ -105,51 +111,67 @@ export default function Page() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
       />
       <a className="skip" href="#icerik">İçeriğe geç</a>
-      <header className="hero">
-        <FiberMat />
-        <nav className="nav wrap" aria-label="Ana menü">
-          <a href="#arastirma">Araştırma</a>
-          <a href="#yayinlar">Yayınlar</a>
-          <a href="#projeler">Projeler</a>
-          <a href="#bildiriler">Bildiriler</a>
-          <a href="#iletisim">İletişim</a>
-        </nav>
-        <div className="hero-body wrap">
+      <SiteHeader />
+
+      <main id="icerik">
+        <section id="ust" className="hero wrap" aria-labelledby="isim">
           <div className="hero-text">
-            <h1>Eylül Su <br />Saral Acarca</h1>
+            <h1 id="isim">Eylül Su <br />Saral Acarca</h1>
             <p className="hero-role">
-              {person.title}<br />
+              <strong>{person.title}</strong><br />
               {person.university}, {person.department}
             </p>
+            <div className="hero-actions">
+              <a className="button" href="#yayinlar">Yayınları gör</a>
+              <a className="button button-quiet" href={`mailto:${person.email}`}>E-posta gönder</a>
+            </div>
           </div>
           <Image
             className="hero-photo"
             src={photo}
             alt="Eylül Su Saral Acarca, Başkent Üniversitesi akademik cübbesiyle"
-            sizes="(max-width: 760px) 232px, 340px"
+            sizes="(max-width: 760px) 280px, 374px"
             quality={95}
             preload
           />
-        </div>
-      </header>
+        </section>
 
-      <main id="icerik">
-        <section id="arastirma" className="research wrap" aria-labelledby="arastirma-baslik">
+        <section id="arastirma" className="research" aria-labelledby="arastirma-baslik">
           <div className="research-intro">
-            <h2 id="arastirma-baslik">Araştırma</h2>
-            <p>
-              Eylül Su Saral Acarca, farmasötik teknoloji alanında yeni ilaç taşıyıcı sistemler
-              üzerine çalışıyor. Çalışmalarının önemli bir bölümü yara tedavisine odaklanıyor.
-              Uzmanlık alanları arasında farmasötik biyoteknoloji, biyofarmasötik ve farmakokinetik de var.
-            </p>
+            <div className="wrap">
+              <h2 id="arastirma-baslik">Araştırma</h2>
+              <p>
+                Eylül Su Saral Acarca, farmasötik teknoloji alanında yeni ilaç taşıyıcı sistemler
+                üzerine çalışıyor. Çalışmalarının önemli bir bölümü yara tedavisine odaklanıyor.
+                Uzmanlık alanları arasında farmasötik biyoteknoloji, biyofarmasötik ve farmakokinetik de var.
+              </p>
+            </div>
           </div>
-          <WorkMap />
+          <ul className="themes wrap">
+            {themes.map((t) => (
+              <li key={t.id} className="theme">
+                <ThemeArt id={t.id} />
+                <h3>{t.label}</h3>
+                <p className="theme-text">{t.text}</p>
+                <ul className="theme-works">
+                  {works.filter((w) => w.themes.includes(t.id)).map((w) => (
+                    <li key={w.id}>
+                      <a href={`#${w.id}`}>
+                        {w.short}
+                        <small>{kindLabel[w.kind]}, {w.year}</small>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
         </section>
 
         <WorkSection id="yayinlar" title="Yayınlar" kind="makale">
           <p className="citations">
-            Yayınları 2022–2025 arasında <strong>25 atıf</strong> aldı, <span className="nowrap">h-indeksi <strong>3</strong>.</span>{" "}
-            <a href={person.portal}>Kaynak: Başkent Üniversitesi Akademik Portal</a>
+            2022–2025 arasında <strong>25 atıf</strong>, <span className="nowrap">h-indeksi <strong>3</strong>.</span>{" "}
+            <a href={person.portal}>Kaynak: Akademik Portal</a>
           </p>
         </WorkSection>
         <WorkSection id="projeler" title="Projeler" kind="proje" />
@@ -161,11 +183,9 @@ export default function Page() {
           <h2>İletişim</h2>
           <a className="contact-mail" href={`mailto:${person.email}`}>{person.email}</a>
           <div className="contact-rows">
-            <p>
-              {person.university}<br />{person.department}
-            </p>
-            <p>
-              <a href={person.portal}>Akademik Portal</a><br />
+            <p>{person.university}<br />{person.department}</p>
+            <p className="contact-links">
+              <a href={person.portal}>Akademik Portal</a>
               <a href={person.linkedin}>LinkedIn</a>
             </p>
           </div>
